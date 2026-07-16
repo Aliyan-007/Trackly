@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - Trackly</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --background: #ffffff;
+            --foreground: #0f172a;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--foreground);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Navigation */
+        nav {
+            background-color: var(--background);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .nav-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: var(--foreground);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--foreground);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem 0;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            background-color: var(--background);
+            color: var(--foreground);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Tasks Grid */
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .task-card {
+            background-color: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--foreground);
+            flex: 1;
+        }
+
+        .task-priority {
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-medium {
+            background-color: #fef08a;
+            color: #854d0e;
+        }
+
+        .priority-low {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .task-description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .task-subject {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background-color: var(--bg-light);
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+        }
+
+        .task-due {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .task-checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background-color: var(--bg-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success);
+            border-radius: 0.25rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .tasks-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="nav-content">
+                <a href="/" class="logo">📊 Trackly</a>
+                <div class="nav-links">
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="timetable.html">Timetable</a>
+                    <a href="tasks.html" class="active">Tasks</a>
+                    <a href="settings.html">Settings</a>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar">JD</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1>Tasks</h1>
+                    <p style="color: var(--text-muted);">Manage your assignments and deadlines</p>
+                </div>
+                <button class="btn btn-primary">+ New Task</button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <button class="filter-btn active">All Tasks</button>
+                <button class="filter-btn">To Do</button>
+                <button class="filter-btn">In Progress</button>
+                <button class="filter-btn">Completed</button>
+                <button class="filter-btn">Overdue</button>
+            </div>
+
+            <!-- Tasks Grid -->
+            <div class="tasks-grid" id="tasksGrid">
+                <!-- Task Card 1 -->
+                <div class="task-card">
+                    <div class="task-header">
+                        <span class="task-title">Mathematics Assignment</span>
+                        <span class="task-priority priority-high">High</span>
+                    </div>
+                    <p class="task-description">Complete chapters 5-7 exercises and submit answers sheet</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%;"></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="task-subject">Math</span>
+                        <span class="task-due">📅 Dec 20</span>
+                    </div>
+                </div>
+
+                <!-- Task Card 2 -->
+                <div class="task-card">
+                    <div class="task-header">
+                        <span class="task-title">History Essay</span>
+                        <span class="task-priority priority-medium">Medium</span>
+                    </div>
+                    <p class="task-description">Write 2000-word essay on World War II causes and effects</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%;"></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="task-subject">History</span>
+                        <span class="task-due">📅 Dec 22</span>
+                    </div>
+                </div>
+
+                <!-- Task Card 3 -->
+                <div class="task-card">
+                    <div class="task-header">
+                        <span class="task-title">Science Lab Report</span>
+                        <span class="task-priority priority-high">High</span>
+                    </div>
+                    <p class="task-description">Prepare lab report for Organic Chemistry experiment with graphs</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 80%;"></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="task-subject">Science</span>
+                        <span class="task-due">📅 Dec 19</span>
+                    </div>
+                </div>
+
+                <!-- Task Card 4 -->
+                <div class="task-card">
+                    <div class="task-header">
+                        <span class="task-title">English Reading List</span>
+                        <span class="task-priority priority-low">Low</span>
+                    </div>
+                    <p class="task-description">Read chapters 1-5 of "To Kill a Mockingbird" and take notes</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="task-subject">English</span>
+                        <span class="task-due">📅 Dec 18</span>
+                    </div>
+                </div>
+
+                <!-- Task Card 5 -->
+                <div class="task-card">
+                    <div class="task-header">
+                        <span class="task-title">Computer Programming Project</span>
+                        <span class="task-priority priority-high">High</span>
+                    </div>
+                    <p class="task-description">Build a calculator app with GUI using Python Tkinter</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%;"></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="task-subject">Computer Science</span>
+                        <span class="task-due">📅 Dec 25</span>
+                    </div>
+                </div>
+
+                <!-- Task Card 6 -->
+                <div class="task-card">
+                    <div class="task-header">
+                        <span class="task-title">Physics Problem Set</span>
+                        <span class="task-priority priority-medium">Medium</span>
+                    </div>
+                    <p class="task-description">Solve 30 physics problems from Chapter 10: Waves and Motion</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 50%;"></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="task-subject">Physics</span>
+                        <span class="task-due">📅 Dec 21</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // TODO: Filter tasks based on selection
+            });
+        });
+
+        // Task card click handlers
+        document.querySelectorAll('.task-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // TODO: Open task detail modal
+                console.log('Task card clicked');
+            });
+        });
+
+        // Logout functionality
+        document.getElementById('userAvatar').addEventListener('click', function() {
+            const action = confirm('Do you want to logout?');
+            if (action) {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>

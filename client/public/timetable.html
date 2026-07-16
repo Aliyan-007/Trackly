@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable - Trackly</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --background: #ffffff;
+            --foreground: #0f172a;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--foreground);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Navigation */
+        nav {
+            background-color: var(--background);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .nav-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: var(--foreground);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--foreground);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem 0;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Schedule Grid */
+        .schedule-container {
+            background-color: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .day-header {
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            background-color: var(--bg-light);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .time-slot {
+            padding: 1rem;
+            font-weight: 600;
+            text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .day-name {
+            padding: 1rem;
+            font-weight: 600;
+            text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .day-name:last-child {
+            border-right: none;
+        }
+
+        .schedule-row {
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .schedule-row:last-child {
+            border-bottom: none;
+        }
+
+        .time-label {
+            padding: 1rem;
+            background-color: var(--bg-light);
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-right: 1px solid var(--border);
+        }
+
+        .class-slot {
+            padding: 0.5rem;
+            text-align: center;
+            border-right: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .class-slot:last-child {
+            border-right: none;
+        }
+
+        .class-card {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .class-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Different class colors */
+        .class-math {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        }
+
+        .class-english {
+            background: linear-gradient(135deg, #ec4899 0%, #be123c 100%);
+        }
+
+        .class-history {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .class-science {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+        }
+
+        .class-pe {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--background);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .modal-header {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .schedule-container {
+                overflow-x: auto;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="nav-content">
+                <a href="/" class="logo">📊 Trackly</a>
+                <div class="nav-links">
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="timetable.html" class="active">Timetable</a>
+                    <a href="tasks.html">Tasks</a>
+                    <a href="settings.html">Settings</a>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar">JD</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1>Weekly Timetable</h1>
+                    <p style="color: var(--text-muted);">Your class schedule for this week</p>
+                </div>
+                <button class="btn btn-primary">+ Add Class</button>
+            </div>
+
+            <!-- Schedule Grid -->
+            <div class="schedule-container">
+                <!-- Day Headers -->
+                <div class="day-header">
+                    <div class="time-slot">Time</div>
+                    <div class="day-name">Monday</div>
+                    <div class="day-name">Tuesday</div>
+                    <div class="day-name">Wednesday</div>
+                    <div class="day-name">Thursday</div>
+                    <div class="day-name">Friday</div>
+                    <div class="day-name">Saturday</div>
+                    <div class="day-name">Sunday</div>
+                </div>
+
+                <!-- 8:00 AM -->
+                <div class="schedule-row">
+                    <div class="time-label">8:00 AM</div>
+                    <div class="class-slot"><div class="class-card class-english">English</div></div>
+                    <div class="class-slot"><div class="class-card class-math">Math</div></div>
+                    <div class="class-slot"><div class="class-card class-science">Science</div></div>
+                    <div class="class-slot"><div class="class-card class-history">History</div></div>
+                    <div class="class-slot"><div class="class-card class-english">English</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                </div>
+
+                <!-- 9:00 AM -->
+                <div class="schedule-row">
+                    <div class="time-label">9:00 AM</div>
+                    <div class="class-slot"><div class="class-card class-math">Math</div></div>
+                    <div class="class-slot"><div class="class-card class-science">Science</div></div>
+                    <div class="class-slot"><div class="class-card class-english">English</div></div>
+                    <div class="class-slot"><div class="class-card class-math">Math</div></div>
+                    <div class="class-slot"><div class="class-card class-history">History</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                </div>
+
+                <!-- 10:00 AM -->
+                <div class="schedule-row">
+                    <div class="time-label">10:00 AM</div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"><div class="class-card class-history">History</div></div>
+                    <div class="class-slot"><div class="class-card class-math">Math</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"><div class="class-card class-pe">PE</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                </div>
+
+                <!-- 11:00 AM -->
+                <div class="schedule-row">
+                    <div class="time-label">11:00 AM</div>
+                    <div class="class-slot"><div class="class-card class-science">Science</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"><div class="class-card class-pe">PE</div></div>
+                    <div class="class-slot"><div class="class-card class-science">Science</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                </div>
+
+                <!-- 12:00 PM -->
+                <div class="schedule-row">
+                    <div class="time-label">12:00 PM</div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"><div class="class-card class-english">English</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"><div class="class-card class-pe">PE</div></div>
+                    <div class="class-slot"><div class="class-card class-math">Math</div></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                </div>
+
+                <!-- 1:00 PM -->
+                <div class="schedule-row">
+                    <div class="time-label">1:00 PM</div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                    <div class="class-slot"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Class Detail Modal -->
+    <div class="modal" id="classModal">
+        <div class="modal-content">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <div class="modal-header" id="modalTitle">Class Details</div>
+            <div id="modalBody">
+                <p><strong>Subject:</strong> <span id="modalSubject"></span></p>
+                <p><strong>Time:</strong> <span id="modalTime"></span></p>
+                <p><strong>Instructor:</strong> <span id="modalInstructor"></span></p>
+                <p><strong>Location:</strong> <span id="modalLocation"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Class details (would come from Supabase in real app)
+        const classDetails = {
+            'Math': { instructor: 'Dr. Smith', location: 'Room 101', color: 'class-math' },
+            'English': { instructor: 'Ms. Johnson', location: 'Room 203', color: 'class-english' },
+            'Science': { instructor: 'Prof. Williams', location: 'Lab 02', color: 'class-science' },
+            'History': { instructor: 'Mr. Brown', location: 'Room 305', color: 'class-history' },
+            'PE': { instructor: 'Coach Davis', location: 'Gym', color: 'class-pe' }
+        };
+
+        // Click handlers
+        document.querySelectorAll('.class-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const subject = this.textContent.trim();
+                const time = this.closest('.schedule-row').querySelector('.time-label').textContent.trim();
+                const details = classDetails[subject] || {};
+
+                document.getElementById('modalTitle').textContent = subject;
+                document.getElementById('modalSubject').textContent = subject;
+                document.getElementById('modalTime').textContent = time;
+                document.getElementById('modalInstructor').textContent = details.instructor || 'TBA';
+                document.getElementById('modalLocation').textContent = details.location || 'TBA';
+                document.getElementById('classModal').classList.add('show');
+            });
+        });
+
+        document.getElementById('modalClose').addEventListener('click', function() {
+            document.getElementById('classModal').classList.remove('show');
+        });
+
+        document.getElementById('classModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
+        });
+
+        // Logout functionality
+        document.getElementById('userAvatar').addEventListener('click', function() {
+            const action = confirm('Do you want to logout?');
+            if (action) {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>
